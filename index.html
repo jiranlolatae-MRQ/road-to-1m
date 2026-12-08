@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road to 1M</title>
+<meta name="claude:search" content="A dark glass-style dashboard for a group of YouTube Shorts channels, with pages for overview, channels, analytics, a roadmap to one million and the Google Sheet plan. It shows total views, a goal orb, recent uploads as glowing glass cylinders you can click, channel cards with contact email, top Shorts and a tickable task list. Similar to a creator analytics or channel control-room page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm night control room for a creator; numbers first, quiet chrome.
+   IDEA: a glass instrument panel: each day's views are liquid in a glass tube.
+   PICTURE: glass cylinder chart of the last 8 uploads + a liquid goal orb toward 1M.
+   COLOUR and TYPE: deep navy glass, ice-cyan light for the leader, mint for growth; Inter + IBM Plex Sans Thai.
+   LAYOUT: sidebar, then hero figure + 3 instruments, chart beside orb, channels row, audience + uploads. */
+:root{color-scheme:dark;--bg:#070b14;--bg2:#0c1220;--glass:rgba(255,255,255,.035);--glass2:rgba(255,255,255,.06);
+--line:rgba(255,255,255,.08);--line2:rgba(140,200,255,.22);--ink:#e8eef8;--dim:#8b97ab;--faint:#5b667a;
+--cyan:#5ad1ff;--cyan2:#1d7dff;--mint:#3ee08f;--red:#ff6b7a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.5 Inter,"IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;
+background:radial-gradient(900px 500px at 70% -10%,rgba(40,90,180,.25),transparent 60%),radial-gradient(700px 500px at 10% 110%,rgba(20,120,160,.12),transparent 60%),var(--bg);min-height:100vh}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);gap:18px;padding:18px;max-width:1440px;margin:0 auto}
+.card{background:linear-gradient(180deg,var(--glass2),var(--glass));border:1px solid var(--line);border-radius:18px;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 20px 40px -20px rgba(0,0,0,.6);backdrop-filter:blur(14px)}
+/* sidebar */
+.side{padding:16px 12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:18px;height:calc(100vh - 36px)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px}
+.logo{width:36px;height:36px;border-radius:11px;background:radial-gradient(circle at 30% 25%,#9be8ff,var(--cyan2) 60%,#0a2a66);box-shadow:0 0 18px rgba(90,209,255,.45)}
+.brand b{display:block;font-size:15px}.brand small{color:var(--faint);font-size:12px}
+.lbl{color:var(--faint);font-size:12px;padding:12px 10px 4px}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--dim);text-decoration:none;border:1px solid transparent;min-height:44px}
+.nav:hover{background:var(--glass2);color:var(--ink)}
+.nav.on{color:var(--ink);background:linear-gradient(90deg,rgba(29,125,255,.22),rgba(90,209,255,.06));border-color:var(--line2);box-shadow:0 0 22px -6px rgba(90,209,255,.5)}
+.nav svg{width:18px;height:18px;flex:none}
+.ch{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;color:var(--dim);font-size:14px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint);flex:none}
+.dot.off{background:var(--faint);box-shadow:none}
+.side .foot{margin-top:auto;padding:12px;font-size:12px;color:var(--faint)}
+/* main */
+main{display:grid;gap:18px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--dim);font:inherit;font-size:13px;min-height:40px}
+.search{flex:1 1 220px;max-width:420px}
+.search input{all:unset;flex:1;color:var(--ink);font-size:16px}
+.btn{cursor:pointer;color:#04121f;background:linear-gradient(180deg,#8fe3ff,var(--cyan));border:0;font-weight:600;box-shadow:0 0 22px -4px rgba(90,209,255,.7)}
+.btn:focus-visible,.nav:focus-visible,.pill:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.live{color:var(--mint);border-color:rgba(62,224,143,.3)}
+.sample{font-size:12px;color:var(--faint);margin-left:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.big{padding:6px 4px}
+.big h1{margin:0 0 14px;font-size:clamp(26px,3vw,34px);line-height:1.05;font-weight:700;text-wrap:balance}
+.big .k{color:var(--dim);font-size:13px}
+.big .v{font-size:clamp(34px,4.4vw,48px);font-weight:600;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(62,224,143,.12);color:var(--mint);border:1px solid rgba(62,224,143,.25);white-space:nowrap}
+.kpi{padding:14px 16px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.kpi .h{display:flex;gap:10px;align-items:center}
+.ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line);flex:none}
+.ico svg{width:18px;height:18px}
+.kpi .t{color:var(--dim);font-size:13px}
+.kpi .n{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.spark{height:44px;width:100%}
+.mid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px}
+.panel{padding:18px 20px}
+.ph{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ph h2{margin:0;font-size:17px;font-weight:600}
+.ph p{margin:2px 0 0;color:var(--dim);font-size:13px}
+.ph .r{margin-left:auto}
+/* glass tubes */
+.tubes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(8px,1.6vw,22px);height:300px;align-items:end;padding-top:8px}
+.tube{display:flex;flex-direction:column;align-items:center;gap:8px;height:100%}
+.tube .val{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.glass{position:relative;flex:1;width:100%;max-width:62px;border-radius:999px/22px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.015) 45%,rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.09);overflow:hidden}
+.glass::before{content:"";position:absolute;inset:0 0 auto;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
+.liq{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 999px 999px/0 0 22px 22px;background:linear-gradient(90deg,#1a2232,#2b3446 50%,#1a2232);transition:height .9s cubic-bezier(.2,.8,.2,1)}
+.liq::before{content:"";position:absolute;left:0;right:0;top:-9px;height:18px;border-radius:50%;background:radial-gradient(ellipse at center,#3a465c,#232c3d);border:1px solid rgba(255,255,255,.08)}
+.tube.top .liq{background:linear-gradient(180deg,#7fdcff,#1d7dff 60%,#0d3e9e);box-shadow:0 0 30px rgba(90,209,255,.55)}
+.tube.top .liq::before{background:radial-gradient(ellipse,#d4f5ff,#5ad1ff);border-color:#bfefff}
+.tube.top .glass{border-color:rgba(140,220,255,.45);box-shadow:0 0 26px -6px rgba(90,209,255,.6)}
+.tube .d{font-size:12px;color:var(--faint);white-space:nowrap}
+.tube.top .d{color:var(--ink);font-weight:600}
+/* goal orb */
+.goal{display:flex;flex-direction:column;gap:14px}
+.orbwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.orb{position:relative;width:132px;height:132px;border-radius:50%;flex:none;overflow:hidden;
+background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.22),rgba(255,255,255,.02) 40%),#0b1526;border:1px solid rgba(140,220,255,.35);box-shadow:inset 0 0 30px rgba(90,209,255,.15),0 0 40px -8px rgba(90,209,255,.5)}
+.orb .w{position:absolute;left:-50%;width:200%;height:200%;border-radius:42%;background:linear-gradient(180deg,#5ad1ff,#1d5fd6);opacity:.85;animation:spin 9s linear infinite}
+.orb .w.b{opacity:.4;animation-duration:13s;border-radius:38%}
+.orb span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:22px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.orb .w{animation:none}.liq{transition:none}}
+.stats{display:grid;gap:8px;flex:1;min-width:150px}
+.stats div{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--dim)}
+.stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lead{position:relative;padding:16px 18px;border-radius:16px;overflow:hidden;
+background:radial-gradient(circle at 90% 20%,rgba(90,209,255,.35),transparent 55%),linear-gradient(160deg,rgba(29,125,255,.25),rgba(10,30,60,.3));border:1px solid rgba(140,220,255,.35);box-shadow:0 0 34px -10px rgba(90,209,255,.7)}
+.lead small{color:#a9d9ff;font-size:12px}
+.lead b{display:block;font-size:19px;line-height:1.25;margin:6px 0 10px;max-width:22ch}
+.lead .chip{background:rgba(255,255,255,.08);color:#d4f5ff;border-color:rgba(255,255,255,.2)}
+.spk{position:absolute;right:14px;bottom:10px;width:58px;height:58px;opacity:.95}
+/* channels */
+.sec{display:flex;align-items:baseline;gap:12px;margin:4px 2px -4px}
+.sec h2{margin:0;font-size:19px;font-weight:600}
+.sec p{margin:0;color:var(--dim);font-size:13px}
+.chs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cc{padding:16px;display:flex;flex-direction:column;gap:10px}
+.cc.on{border-color:var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 30px -12px rgba(90,209,255,.6)}
+.cc .h{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tag{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--cyan);white-space:nowrap}
+.tag.g{color:var(--mint);border-color:rgba(62,224,143,.3)}.tag.n{color:var(--dim);border-color:var(--line)}
+.cc h3{margin:0;font-size:17px;font-weight:600}
+.cc .m{color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini div{padding:9px 10px;border-radius:11px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.mini small{display:block;color:var(--faint);font-size:12px}
+.mini b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 5.2em;gap:10px;align-items:center;font-size:13px;padding:6px 0}
+.bar .tr{height:10px;border-radius:99px;background:rgba(255,255,255,.05);overflow:hidden}
+.bar .fl{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan2),var(--cyan))}
+.bar b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{color:var(--faint);font-weight:500;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.view{display:grid;gap:18px}[hidden]{display:none!important}
+a.lead{display:block;color:inherit;text-decoration:none;transition:transform .2s}a.lead:hover{transform:translateY(-2px)}
+.tube{cursor:pointer;border-radius:14px;padding:2px 0;background:none;border:0;color:inherit;font:inherit}
+.tube:hover .glass{border-color:rgba(140,220,255,.35)}
+.tube.sel .glass{outline:2px solid var(--cyan);outline-offset:3px}
+.tube:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.pick{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.pick b{font-weight:600}.pick .k{color:var(--dim);font-size:13px}
+.pick a,td a{color:var(--cyan);text-decoration:none}.pick a:hover,td a:hover{text-decoration:underline}
+.pick a{margin-left:auto;white-space:nowrap}
+.cc{cursor:pointer;transition:transform .2s,border-color .2s;text-align:left;color:inherit;font:inherit}
+.cc:hover{transform:translateY(-2px);border-color:var(--line2)}
+.cc.sel{outline:2px solid var(--cyan);outline-offset:2px}
+.ch{cursor:pointer;text-decoration:none;min-height:40px}.ch:hover{color:var(--ink);background:var(--glass2)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:6px}
+.dl div{padding:12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line)}
+.dl small{display:block;color:var(--faint);font-size:12px}.dl b{font-weight:600;overflow-wrap:anywhere}
+.eye{cursor:pointer;background:none;border:1px solid var(--line);color:var(--cyan);border-radius:8px;padding:2px 8px;font:inherit;font-size:12px;margin-left:6px}
+.miles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;position:relative}
+.mile{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.2);text-align:center}
+.mile b{display:block;font-size:20px}.mile small{color:var(--dim);font-size:12px}
+.mile.done{border-color:rgba(62,224,143,.4);box-shadow:0 0 20px -8px var(--mint)}.mile.done b{color:var(--mint)}
+.mile.now{border-color:var(--line2);box-shadow:0 0 24px -8px var(--cyan)}.mile.now b{color:var(--cyan)}
+.task{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:48px}
+.task:last-child{border-bottom:0}
+.task input{width:20px;height:20px;accent-color:var(--cyan);flex:none}
+.task.ok span{color:var(--faint);text-decoration:line-through}
+.task em{margin-left:auto;font-style:normal;font-size:12px;color:var(--faint);white-space:nowrap}
+.steps{margin:0;padding-left:22px;display:grid;gap:12px}.steps b{display:block}.steps li{color:var(--dim)}.steps li::marker{color:var(--cyan);font-weight:700}
+.cols{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.cols code{font-size:12px;padding:3px 8px;border-radius:7px;background:rgba(90,209,255,.08);color:var(--cyan);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:12px 18px;border-radius:14px;background:#10203a;border:1px solid var(--line2);box-shadow:0 10px 30px rgba(0,0,0,.5);transition:.25s;font-size:14px;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){.miles{grid-template-columns:repeat(2,minmax(0,1fr))}#tabs3{grid-template-columns:minmax(0,1fr)!important}.view .hero{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:1180px){.hero{grid-template-columns:repeat(3,minmax(0,1fr))}.big{grid-column:1/-1}.chs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:960px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side .lbl,.side .ch,.side .foot{display:none}.brand{padding:4px 8px}.mid,.low{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.app{padding:12px}.hero{grid-template-columns:minmax(0,1fr)}.chs{grid-template-columns:minmax(0,1fr)}.tubes{height:240px;gap:6px}.tube .val{font-size:10.5px}.nav span{display:none}.sample{margin-left:0;width:100%}
+.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--faint)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side card">
+    <div class="brand"><div class="logo"></div><div><b>Road to 1M</b><small>Shorts network</small></div></div>
+    <div class="lbl">เมนู</div>
+    <a class="nav on" href="#dashboard" data-v="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Dashboard</span></a>
+    <a class="nav" href="#channels" data-v="channels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg><span>Channels</span></a>
+    <a class="nav" href="#analytics" data-v="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>Analytics</span></a>
+    <a class="nav" href="#roadmap" data-v="roadmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h6"/></svg><span>Roadmap</span></a>
+    <a class="nav" href="#sheet" data-v="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg><span>Google Sheet</span></a>
+    <div class="lbl">ช่อง</div>
+    <div id="sideCh"></div>
+    <div class="foot" id="upd">ข้อมูล ณ 7 ธ.ค. 2026</div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <label class="pill search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="ค้นหาคลิป ช่อง หรืออีเมล" aria-label="ค้นหา"></label>
+      <a class="pill" href="#sheet" style="text-decoration:none" id="sheetPill"><span class="dot off"></span><span>Google Sheet กำลังเชื่อม…</span></a>
+      <button class="pill btn" id="sync" type="button">ดึงข้อมูลใหม่</button>
+      <span class="sample" id="note"></span>
+    </div>
+
+    <div class="view" id="v-dashboard">
+    <section class="hero">
+      <div class="big">
+        <h1 id="h1">Road to 1M</h1>
+        <div class="k">ยอดวิวรวมทุกช่อง</div>
+        <div class="v" id="totalViews">448,330</div>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip" id="chip8"></span><span class="k" id="nShorts"></span></div>
+      </div>
+      <div class="card kpi"><div class="h"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#5ad1ff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="t">ดูเฉลี่ยจบ</div><div class="n">86.3%</div></div></div><svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none"><path d="M0 30 C15 28 22 12 38 16 S60 30 74 20 96 6 120 10" fill="none" stroke="#3ee08f" stroke-width="2.2"/></svg></div>
+      <div class="card kpi"><div class="h"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#5ad1ff" stroke-width="2"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></div><div><div class="t">ไลก์ทั้งหมด</div><div class="n" id="nLikes"></div></div></div><svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" id="likeBars"></svg></div>
+      <div class="card kpi"><div class="h"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#5ad1ff" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></div><div><div class="t">คอมเมนต์</div><div class="n" id="nCom"></div></div></div><svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none"><path d="M0 34 L20 30 40 32 60 22 80 24 100 12 120 14" fill="none" stroke="#5ad1ff" stroke-width="2.2"/><path d="M0 34 L20 30 40 32 60 22 80 24 100 12 120 14 V40 H0z" fill="rgba(90,209,255,.12)"/></svg></div>
+    </section>
+
+    <section class="mid">
+      <div class="card panel">
+        <div class="ph"><div><h2>ยอดวิว 8 คลิปล่าสุด</h2><p>กดหลอดเพื่อดูรายละเอียด · หลอดเรืองแสงคือคลิปที่วิวสูงสุด</p></div><span class="pill r" style="font-size:12px" id="sum8"></span></div>
+        <div class="tubes" id="tubes"></div>
+        <div class="pick" id="pick"></div>
+      </div>
+      <div class="card panel goal">
+        <div class="ph"><div><h2>เป้าหมาย 1M</h2><p id="subNote">Subscribers รวมทุกช่อง</p></div></div>
+        <div class="orbwrap">
+          <div class="orb" id="orb"><div class="w"></div><div class="w b"></div><span id="pct">4.2%</span></div>
+          <div class="stats">
+            <div>ตอนนี้ <b id="gNow"></b></div>
+            <div>ด่านถัดไป <b id="gNext" style="color:var(--mint)"></b></div>
+            <div>อีกกี่คนถึง 1M <b id="gLeft"></b></div>
+            <div>ลงคลิป/วัน (30 วัน) <b id="gRate"></b></div>
+          </div>
+        </div>
+        <a class="lead" id="lead" href="#" target="_blank" rel="noopener">
+          <small>คลิปท็อปของเครือข่าย · กดเพื่อเปิดใน YouTube</small>
+          <b id="leadT"></b>
+          <span class="chip" id="leadN"></span>
+          <svg class="spk" viewBox="0 0 64 64"><defs><radialGradient id="sg"><stop offset="0" stop-color="#e9fbff"/><stop offset="1" stop-color="#5ad1ff"/></radialGradient></defs><path d="M38 6c2 14 6 18 20 20-14 2-18 6-20 20-2-14-6-18-20-20 14-2 18-6 20-20z" fill="url(#sg)"/><path d="M16 38c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10z" fill="url(#sg)" opacity=".8"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <div class="sec"><h2>ช่องทั้งหมด</h2><p>ข้อมูลช่อง อีเมลที่ผูกไว้ และสถานะ</p></div>
+    <section class="chs" id="chs"></section>
+
+    <section class="low">
+      <div class="card panel">
+        <div class="ph"><div><h2>คนดูมาจากประเทศไหน</h2><p>Behind The Bite ณ 7 ธ.ค.</p></div></div>
+        <div id="ctry"></div>
+      </div>
+      <div class="card panel">
+        <div class="ph"><div><h2>คลิปล่าสุด</h2><p id="cnt"></p></div></div>
+        <table class="stack"><thead><tr><th>วันที่</th><th>คลิป</th><th class="n">วิว</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+    </section>
+
+    </div>
+
+    <div class="view" id="v-channels" hidden>
+      <div class="sec"><h2>Channels</h2><p>กดการ์ดเพื่อดูรายละเอียดช่อง</p></div>
+      <section class="chs" id="chs2"></section>
+      <div class="card panel" id="chDetail"></div>
+    </div>
+
+    <div class="view" id="v-analytics" hidden>
+      <div class="sec"><h2>Analytics</h2><p>ประเทศและ subscriber/ไม่ subscribe: Behind The Bite ณ 7 ธ.ค. · ที่เหลืออ่านจาก Sheet</p></div>
+      <section class="hero" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="card kpi"><div class="t">วิวจากคนที่ยังไม่ subscribe</div><div class="n">424,720</div><div class="t">ดูเฉลี่ย 86.3%</div></div>
+        <div class="card kpi"><div class="t">วิวจาก subscriber</div><div class="n">392</div><div class="t">ดูเฉลี่ย 80.5%</div></div>
+        <div class="card kpi"><div class="t">วิวเฉลี่ยต่อคลิป</div><div class="n" id="avgV"></div><div class="t" id="avgN"></div></div>
+      </section>
+      <section class="low">
+        <div class="card panel"><div class="ph"><div><h2>คนดูมาจากประเทศไหน</h2><p>ยอดวิว</p></div></div><div id="ctry2"></div></div>
+        <div class="card panel"><div class="ph"><div><h2>คลิปวิวสูงสุด 6 อันดับ</h2><p>กดชื่อคลิปเพื่อเปิดใน YouTube</p></div></div>
+          <table class="stack"><thead><tr><th>#</th><th>คลิป</th><th class="n">วิว</th><th class="n">ไลก์</th></tr></thead><tbody id="top6"></tbody></table></div>
+      </section>
+    </div>
+
+    <div class="view" id="v-roadmap" hidden>
+      <div class="sec"><h2>Roadmap 1M</h2><p>สถานะงานมาจากคอลัมน์ done ในแท็บ goals</p></div>
+      <section class="card panel"><div class="ph"><div><h2>ด่าน subscriber</h2><p>เป้ามาจากแท็บ goals</p></div><span class="pill r" id="rmPct"></span></div><div class="miles" id="miles"></div></section>
+      <section class="card panel"><div class="ph"><div><h2>งานที่ต้องทำ</h2><p id="rmCount"></p></div></div><div id="tasks"></div></section>
+    </div>
+
+    <div class="view" id="v-sheet" hidden>
+      <div class="sec"><h2>Google Sheet</h2><p id="sheetState"></p></div>
+      <section class="card panel"><ol class="steps">
+        <li><b>สร้าง Google Sheet 3 แท็บ ✓</b>channels, videos และ goals <a href="https://docs.google.com/spreadsheets/d/1cnJ_gUjz9d-92k2ViTyTt2AYWHNeR2VMoOjpm5lzRa4/edit" target="_blank" rel="noopener" style="color:var(--cyan)">เปิด Sheet ↗</a></li>
+        <li><b>เผยแพร่ Sheet (Publish to web)</b>เว็บนี้อ่านได้เฉพาะแท็บที่เผยแพร่ ใครมีลิงก์ก็อ่านได้ จึงห้ามใส่อีเมลในแท็บเหล่านี้</li>
+        <li><b>แก้ตัวเลขใน Sheet แล้วรีเฟรชหน้านี้</b>เว็บดึงข้อมูลใหม่ทุกครั้งที่เปิด หรือกดปุ่ม "ดึงข้อมูลใหม่"</li>
+        <li><b>ให้ยอด YouTube เข้า Sheet อัตโนมัติ</b>ขั้นต่อไป</li>
+      </ol></section>
+      <section class="chs" id="tabs3" style="grid-template-columns:repeat(3,minmax(0,1fr))"></section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const SHEET_ID='1cnJ_gUjz9d-92k2ViTyTt2AYWHNeR2VMoOjpm5lzRa4';
+const csvUrl=t=>`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(t)}`;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const num=v=>{const n=parseFloat(String(v??'').replace(/[, ]/g,''));return isFinite(n)?n:0};
+const short=n=>n>=1e6?(n/1e6).toFixed(n%1e6?1:0)+'M':n>=1000?(n/1000).toFixed(n>=1e4?0:1)+'K':String(n);
+const TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const pd=s=>{const m=String(s).match(/(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/);return m?new Date(+m[1],m[2]-1,+(m[3]||1)):null};
+const thd=s=>{const d=pd(s);return d?(String(s).length>7?d.getDate()+' ':'')+TM[d.getMonth()]+(String(s).length>7?'':' '+d.getFullYear()):String(s||'ยังไม่กำหนด')};
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3000)};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* CSV -> array of objects keyed by header */
+const parseCSV=txt=>{const rows=[];let r=[],f='',q=false;for(let i=0;i<txt.length;i++){const c=txt[i];
+if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!=='\r')f+=c}
+if(f||r.length){r.push(f);rows.push(r)}
+const h=(rows.shift()||[]).map(x=>x.trim().toLowerCase());
+return rows.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]??'').trim()])))};
+
+const FALLBACK={"channels": [{"name": "Behind The Bite", "platform": "YouTube Shorts", "status": "live", "niche": "Food commentary from X posts (US audience)", "launch": "2026-09-20", "videos": 47, "subscribers": "", "url": ""}, {"name": "Channel 2", "platform": "YouTube, TikTok", "status": "plan", "niche": "", "launch": "2027-01"}, {"name": "Channel 3", "platform": "TikTok, Reels", "status": "plan", "niche": "", "launch": "2027-02"}, {"name": "Channel 4 (3D)", "platform": "YouTube Shorts", "status": "idea", "niche": "3D animation", "launch": ""}], "videos": [{"date": "2026-12-07", "channel": "Behind The Bite", "title": "Is Tiramisu Made With Raw Eggs?", "url": "https://youtube.com/shorts/-gUbHP-LkgQ", "views": 140, "likes": 1, "comments": 0, "privacy": "public"}, {"date": "2026-12-06", "channel": "Behind The Bite", "title": "Why Chefs Drown Rice in Egg (Golden Fried Rice)", "url": "https://youtube.com/shorts/Z5V-fCYKwoI", "views": 5880, "likes": 28, "comments": 0, "privacy": "public"}, {"date": "2026-12-05", "channel": "Behind The Bite", "title": "Why Deep Fry Turkey", "url": "https://youtube.com/shorts/9OADBN011pA", "views": 7752, "likes": 34, "comments": 1, "privacy": "public"}, {"date": "2026-12-04", "channel": "Behind The Bite", "title": "Boxed Stuffing Beats Grandma's Recipe?", "url": "https://youtube.com/shorts/bm-eV_w-wSs", "views": 1988, "likes": 12, "comments": 0, "privacy": "public"}, {"date": "2026-12-03", "channel": "Behind The Bite", "title": "This Dessert Gets Dropped on the Table", "url": "https://youtube.com/shorts/rF6I8OmBN0k", "views": 5027, "likes": 25, "comments": 0, "privacy": "public"}, {"date": "2026-12-02", "channel": "Behind The Bite", "title": "McDonald's Raised Prices 40%. Americans Stopped Going", "url": "https://youtube.com/shorts/idgSgkFWG8Q", "views": 21, "likes": 0, "comments": 0, "privacy": "public"}, {"date": "2026-12-01", "channel": "Behind The Bite", "title": "America Has No Cuisine?!", "url": "https://youtube.com/shorts/KjcnhxYEMCI", "views": 6257, "likes": 53, "comments": 7, "privacy": "public"}, {"date": "2026-11-30", "channel": "Behind The Bite", "title": "Your Waiter Legally Makes $2.13 an Hour", "url": "https://youtube.com/shorts/lOfh7dFsul4", "views": 1235, "likes": 11, "comments": 0, "privacy": "public"}, {"date": "2026-11-29", "channel": "Behind The Bite", "title": "Japan Buys Milk by the Liter. America? The Gallon", "url": "https://youtube.com/shorts/mGpfTCRLyXI", "views": 1132, "likes": 5, "comments": 0, "privacy": "public"}, {"date": "2026-11-28", "channel": "Behind The Bite", "title": "Japan BBQ vs American BBQ: Which One Wins? 🔥", "url": "https://youtube.com/shorts/syIJgpsIpWM", "views": 7368, "likes": 80, "comments": 2, "privacy": "public"}, {"date": "2026-11-27", "channel": "Behind The Bite", "title": "Sushiro in Times Square NO TIP", "url": "https://youtube.com/shorts/vmcwqMsobPw", "views": 2038, "likes": 25, "comments": 0, "privacy": "public"}, {"date": "2026-11-26", "channel": "Behind The Bite", "title": "The Best Thanksgiving Meal Is at 11 PM", "url": "https://youtube.com/shorts/C2Ifn_J6Qts", "views": 3738, "likes": 38, "comments": 1, "privacy": "public"}, {"date": "2026-11-26", "channel": "Behind The Bite", "title": "In Japan, a Buffet Is Called Viking", "url": "https://youtube.com/shorts/Uap8Pqq5rRE", "views": 8519, "likes": 79, "comments": 0, "privacy": "public"}, {"date": "2026-11-25", "channel": "Behind The Bite", "title": "JAPAN BEEF VS AMERICAN  (แก้ไขลงคลิปใหม่ ตั้งค่าเป็นส่วนตัวเรียบร้อย)", "url": "https://youtube.com/shorts/voN18ky8MeQ", "views": 0, "likes": 0, "comments": 0, "privacy": "private"}, {"date": "2026-11-25", "channel": "Behind The Bite", "title": "This In-N-Out Order = ONE Starbucks Coffee", "url": "https://youtube.com/shorts/rbnmSOQH9Rs", "views": 5127, "likes": 42, "comments": 0, "privacy": "public"}, {"date": "2026-11-24", "channel": "Behind The Bite", "title": "America's Cream Soda Has No Cream?!", "url": "https://youtube.com/shorts/X2MmB50XtVk", "views": 13856, "likes": 99, "comments": 0, "privacy": "public"}, {"date": "2026-11-23", "channel": "Behind The Bite", "title": "Japan's \"American Dog\" Isn't a Corn Dog", "url": "https://youtube.com/shorts/8k3-soBVphw", "views": 12773, "likes": 225, "comments": 0, "privacy": "public"}, {"date": "2026-11-22", "channel": "Behind The Bite", "title": "Why Do Americans Have to Tip?", "url": "https://youtube.com/shorts/WIM2_u6tRR4", "views": 21097, "likes": 423, "comments": 17, "privacy": "public"}, {"date": "2026-11-21", "channel": "Behind The Bite", "title": "Is This Meat Even Cooked? 🤔", "url": "https://youtube.com/shorts/RBMY-cD_uDY", "views": 23553, "likes": 160, "comments": 2, "privacy": "public"}, {"date": "2026-11-20", "channel": "Behind The Bite", "title": "American Steak vs European Steak… which one would you pick?", "url": "https://youtube.com/shorts/QZCmKrDB07I", "views": 6718, "likes": 41, "comments": 0, "privacy": "public"}, {"date": "2026-11-19", "channel": "Behind The Bite", "title": "$3,000 Hot Chicken Challenge: 67 People Tried", "url": "https://youtube.com/shorts/rSjljP_6QQo", "views": 14338, "likes": 82, "comments": 1, "privacy": "public"}, {"date": "2026-11-18", "channel": "Behind The Bite", "title": "Cheesecake One Knife Challenge 😳😳😳", "url": "https://youtube.com/shorts/60q1NLArCw8", "views": 29526, "likes": 546, "comments": 8, "privacy": "public"}, {"date": "2026-11-17", "channel": "Behind The Bite", "title": "The HeartAttackGrill is no more.", "url": "https://youtube.com/shorts/zkwq8WRIDWE", "views": 9968, "likes": 85, "comments": 1, "privacy": "public"}, {"date": "2026-11-16", "channel": "Behind The Bite", "title": "Americans Pay Extra for Mexican Coke…", "url": "https://youtube.com/shorts/gZ6E0C4ez_Y", "views": 4975, "likes": 19, "comments": 0, "privacy": "public"}, {"date": "2026-11-15", "channel": "Behind The Bite", "title": "Lobster Buffet would you LIKE this guy?", "url": "https://youtube.com/shorts/jHLq9ibFmp0", "views": 27051, "likes": 563, "comments": 16, "privacy": "public"}, {"date": "2026-11-14", "channel": "Behind The Bite", "title": "WASH HAND CHOCOLATE", "url": "https://youtube.com/shorts/L0B1zrHaaxA", "views": 24267, "likes": 227, "comments": 1, "privacy": "public"}, {"date": "2026-11-12", "channel": "Behind The Bite", "title": "Would you eat what she made? 👇", "url": "https://youtube.com/shorts/6VLBOFDglrM", "views": 6208, "likes": 94, "comments": 2, "privacy": "public"}, {"date": "2026-11-11", "channel": "Behind The Bite", "title": "The Ramen So Spicy Most People Can't Finish", "url": "https://youtube.com/shorts/OpB8djHO9v4", "views": 3791, "likes": 43, "comments": 2, "privacy": "public"}, {"date": "2026-11-10", "channel": "Behind The Bite", "title": "Dubai Chewy Cookie: All This Pistachio Hides Inside", "url": "https://youtube.com/shorts/cJbJzsgKnfs", "views": 1696, "likes": 20, "comments": 5, "privacy": "public"}, {"date": "2026-11-09", "channel": "Behind The Bite", "title": "$14 in America… $2 in Japan", "url": "https://youtube.com/shorts/b--d9a0OSgw", "views": 23826, "likes": 706, "comments": 21, "privacy": "public"}, {"date": "2026-11-06", "channel": "Behind The Bite", "title": "Most Americans Order Steak Medium-Rare? Wrong. 🥩 #food #cooking  #americans #steak #mediumrare", "url": "https://youtube.com/shorts/3PvdGd_Z5bs", "views": 1231, "likes": 11, "comments": 0, "privacy": "public"}, {"date": "2026-11-05", "channel": "Behind The Bite", "title": "Fruit Flies! Where They Come From", "url": "https://youtube.com/shorts/kvshiQ61qKE", "views": 14345, "likes": 76, "comments": 1, "privacy": "public"}, {"date": "2026-11-04", "channel": "Behind The Bite", "title": "Japan Works Itself to Death… So Why Do They Live the Longest? 🇯🇵", "url": "https://youtube.com/shorts/zFFAe_36bxM", "views": 7167, "likes": 51, "comments": 0, "privacy": "public"}, {"date": "2026-11-02", "channel": "Behind The Bite", "title": "China Paid $1.2B for Pizza Hut. The Rest of the World? $1.5B", "url": "https://youtube.com/shorts/eKKd90Vs2kI", "views": 2058, "likes": 17, "comments": 0, "privacy": "public"}, {"date": "2026-10-26", "channel": "Behind The Bite", "title": "Oreo Paid $50,000 For Tasting a Cookie", "url": "https://youtube.com/shorts/T7vaMi8Dtc4", "views": 18514, "likes": 333, "comments": 1, "privacy": "public"}, {"date": "2026-10-24", "channel": "Behind The Bite", "title": "This Eel Shop Hasn't Changed in 130 Years…", "url": "https://youtube.com/shorts/4HscUZYiOnk", "views": 7686, "likes": 110, "comments": 0, "privacy": "public"}, {"date": "2026-10-23", "channel": "Behind The Bite", "title": "Fluffy Pancakes… With Ears?", "url": "https://youtube.com/shorts/c-S7Bx0wtJQ", "views": 14273, "likes": 202, "comments": 4, "privacy": "public"}, {"date": "2026-10-21", "channel": "Behind The Bite", "title": "Every Day and Stays Slim. Here’s How 🇯🇵", "url": "https://youtube.com/shorts/GRVpIDQtX84", "views": 10001, "likes": 266, "comments": 0, "privacy": "public"}, {"date": "2026-10-18", "channel": "Behind The Bite", "title": "Japan's 400-Year-Old Cake", "url": "https://youtube.com/shorts/zkMyHzzTXi4", "views": 31490, "likes": 668, "comments": 14, "privacy": "public"}, {"date": "2026-10-14", "channel": "Behind The Bite", "title": "America Is Closing KFCs While the World Can’t Get Enough  #americans", "url": "https://youtube.com/shorts/VvdgX09NQPU", "views": 15539, "likes": 154, "comments": 11, "privacy": "public"}, {"date": "2026-10-13", "channel": "Behind The Bite", "title": "Spain's Shrimp War 🦐🔥 Boil or Grill?", "url": "https://youtube.com/shorts/1tyUmCzYAY0", "views": 1371, "likes": 13, "comments": 0, "privacy": "public"}, {"date": "2026-10-07", "channel": "Behind The Bite", "title": "Old Bay Was a Bar Trap?! 🦀🍺  #foodie #americans #yummy", "url": "https://youtube.com/shorts/7Dc_qYb8EdQ", "views": 6140, "likes": 50, "comments": 0, "privacy": "public"}, {"date": "2026-09-30", "channel": "Behind The Bite", "title": "This Cat Can't Taste Sweet", "url": "https://youtube.com/shorts/IWZVfDQOefQ", "views": 8, "likes": 3, "comments": 0, "privacy": "private"}, {"date": "2026-09-29", "channel": "Behind The Bite", "title": "Do you have Tendernism ??? Wait Check Your Ribs", "url": "https://youtube.com/shorts/hQV4mrtvzzM", "views": 26539, "likes": 874, "comments": 7, "privacy": "public"}, {"date": "2026-09-26", "channel": "Behind The Bite", "title": "They Paid $$$ for This… Then Learned It's Fish Sperm", "url": "https://youtube.com/shorts/2pGNbfwAcRQ", "views": 3887, "likes": 37, "comments": 2, "privacy": "public"}, {"date": "2026-09-24", "channel": "Behind The Bite", "title": "The $9 Croissant Isn't Food. It's a Trap", "url": "https://youtube.com/shorts/Fzz6--A8G9I", "views": 3160, "likes": 30, "comments": 0, "privacy": "public"}, {"date": "2026-09-20", "channel": "Behind The Bite", "title": "Americans Put Pickles on WHAT?! 🥒", "url": "https://youtube.com/shorts/sQ8AjHITj9M", "views": 5056, "likes": 48, "comments": 0, "privacy": "public"}], "goals": [{"type": "milestone", "name": "10,000 subscribers", "target": 10000}, {"type": "milestone", "name": "50,000 subscribers", "target": 50000}, {"type": "milestone", "name": "100,000 subscribers", "target": 100000}, {"type": "milestone", "name": "500,000 subscribers", "target": 500000}, {"type": "milestone", "name": "1,000,000 subscribers", "target": 1000000}, {"type": "task", "name": "Post 1 Short a day on Behind The Bite", "done": "FALSE", "due": "daily"}, {"type": "task", "name": "Put the project on GitHub (private)", "done": "TRUE", "due": "2026-12-07"}, {"type": "task", "name": "Build the Road to 1M web page", "done": "FALSE", "due": ""}, {"type": "task", "name": "Create this Google Sheet", "done": "TRUE", "due": "2026-12-08"}, {"type": "task", "name": "Auto-sync YouTube numbers into this Sheet", "done": "FALSE", "due": ""}, {"type": "task", "name": "Pick the niche for channel 2", "done": "FALSE", "due": "2027-01"}, {"type": "task", "name": "Launch channel 3 on TikTok / Reels", "done": "FALSE", "due": "2027-02"}]};
+let D=FALLBACK,SRC='backup';
+
+/* static extras not in the Sheet (Behind The Bite, 7 Dec) */
+const ct=[["US",97190],["IN",65200],["PH",34654],["TH",26029]];
+const bars=ct.map(c=>`<div class="bar"><span>${esc(c[0])}</span><div class="tr"><div class="fl" style="width:${c[1]/ct[0][1]*100}%"></div></div><b>${fmt(c[1])}</b></div>`).join('');
+$('ctry').innerHTML=bars;$('ctry2').innerHTML=bars;
+const lb=[3,5,2,7,4,8,6,9,5,10];
+$('likeBars').innerHTML=lb.map((v,i)=>`<rect x="${i*12+1}" y="${40-v*3.6}" width="8" height="${v*3.6}" rx="2" fill="${i===lb.length-1?'#5ad1ff':'rgba(90,209,255,.28)'}"/>`).join('');
+
+let ups=[];
+const tubes=$('tubes');
+const pick=i=>{const u=ups[i];if(!u)return;tubes.querySelectorAll('.tube').forEach((t,j)=>t.classList.toggle('sel',j===i));
+const url=safeUrl(u.url);
+$('pick').innerHTML=`<div><b>${esc(u.title)}</b><div class="k">${esc(thd(u.date))} · ${esc(u.channel)} · ${fmt(num(u.views))} วิว · ${fmt(num(u.likes))} ไลก์ · ${fmt(num(u.comments))} คอมเมนต์</div></div>${url?`<a href="${esc(url)}" target="_blank" rel="noopener">เปิดใน YouTube ↗</a>`:''}`};
+tubes.addEventListener('click',e=>{const t=e.target.closest('.tube');if(t)pick(+t.dataset.i)});
+
+const mask=e=>e?e.replace(/^(.{2}).*(@.*)$/,'$1•••$2'):'ไม่แสดงบนเว็บ';
+const stLbl={live:'ออนไลน์',plan:'วางแผน',idea:'ไอเดีย',paused:'พัก'};
+let chs=[],curCh=store.get('r1m-ch','');
+
+const render=()=>{
+const vids=D.videos.filter(v=>(v.privacy||'public')!=='private'&&v.title);
+const byDate=vids.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+const total=vids.reduce((s,v)=>s+num(v.views),0),likes=vids.reduce((s,v)=>s+num(v.likes),0),coms=vids.reduce((s,v)=>s+num(v.comments),0);
+const live=D.channels.filter(c=>c.status==='live');
+const lead=vids.slice().sort((a,b)=>num(b.views)-num(a.views));
+$('totalViews').textContent=fmt(total);$('nLikes').textContent=fmt(likes);$('nCom').textContent=fmt(coms);
+$('nShorts').textContent=vids.length+' Shorts · '+live.length+' ช่องออนไลน์';
+$('avgV').textContent=fmt(vids.length?total/vids.length:0);$('avgN').textContent='จาก '+vids.length+' Shorts';
+$('h1').textContent=lead[0]?`${lead[0].channel} นำทีม · ยอดวิวรวม ${short(total)}`:'Road to 1M';
+/* tubes */
+ups=byDate.slice(0,8).reverse();const sum8=ups.reduce((s,u)=>s+num(u.views),0),max=Math.max(1,...ups.map(u=>num(u.views)));
+$('chip8').textContent='▲ '+fmt(sum8)+' จาก 8 คลิปล่าสุด';$('sum8').textContent='วิวรวม '+fmt(sum8);
+tubes.innerHTML=ups.map((u,i)=>{const v=num(u.views);return `<button type="button" class="tube${v===max?' top':''}" data-i="${i}" aria-label="${esc(thd(u.date)+' '+u.title)}"><span class="val">${short(v)}</span><span class="glass"><span class="liq" style="height:0;display:block"></span></span><span class="d">${esc(thd(u.date).split(' ')[0])}</span></button>`}).join('');
+requestAnimationFrame(()=>requestAnimationFrame(()=>tubes.querySelectorAll('.liq').forEach((l,i)=>{l.style.height=Math.max(8,num(ups[i].views)/max*88)+'%'})));
+pick(ups.findIndex(u=>num(u.views)===max));
+const link=v=>{const u=safeUrl(v.url);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(v.title)}</a>`:esc(v.title)};
+$('rows').innerHTML=byDate.slice(0,8).map(v=>`<tr><td style="white-space:nowrap">${esc(thd(v.date))}</td><td>${link(v)}</td><td class="n">${fmt(num(v.views))}</td></tr>`).join('');
+$('cnt').textContent=`8 จาก ${vids.length} คลิป · กดชื่อเพื่อเปิด`;
+$('top6').innerHTML=lead.slice(0,6).map((v,i)=>`<tr><td>${i+1}</td><td>${link(v)}</td><td class="n">${fmt(num(v.views))}</td><td class="n">${fmt(num(v.likes))}</td></tr>`).join('');
+if(lead[0]){$('leadT').textContent=lead[0].title;$('leadN').textContent=fmt(num(lead[0].views))+' วิว · '+fmt(num(lead[0].likes))+' ไลก์';$('lead').href=safeUrl(lead[0].url)||'#'}
+/* goal */
+let subs=D.channels.reduce((s,c)=>s+num(c.subscribers),0);const sample=!subs;if(sample)subs=42180;
+const miles=D.goals.filter(g=>g.type==='milestone').map(g=>num(g.target)).filter(Boolean).sort((a,b)=>a-b);
+const goal=miles[miles.length-1]||1e6,pct=subs/goal*100,next=miles.find(m=>m>subs);
+$('subNote').textContent='Subscribers รวมทุกช่อง'+(sample?' (ตัวอย่าง · ยังไม่ได้กรอกใน Sheet)':'');
+$('gNow').textContent=fmt(subs);$('gNext').textContent=next?short(next):'ถึงแล้ว';$('gLeft').textContent=fmt(Math.max(0,goal-subs));
+const now=new Date(),m30=vids.filter(v=>{const d=pd(v.date);return d&&now-d<=30*864e5}).length;$('gRate').textContent=(m30/30).toFixed(1);
+document.querySelectorAll('#orb .w').forEach(w=>w.style.top=(100-Math.max(pct,8))+'%');$('pct').textContent=pct.toFixed(1)+'%';
+$('miles').innerHTML=miles.map((m,i)=>{const done=subs>=m,cur=!done&&(i===0||subs>=miles[i-1]);return `<div class="mile${done?' done':cur?' now':''}"><b>${short(m)}</b><small>${done?'ผ่านแล้ว':cur?'ด่านถัดไป · อีก '+fmt(m-subs):'รอ'}</small></div>`}).join('');
+$('rmPct').textContent='ตอนนี้ '+fmt(subs)+' ('+pct.toFixed(1)+'%)'+(sample?' · ตัวอย่าง':'');
+const tasks=D.goals.filter(g=>g.type==='task');
+$('tasks').innerHTML=tasks.map(t=>{const ok=/^(true|yes|1|✓|x)$/i.test(t.done);return `<div class="task${ok?' ok':''}"><input type="checkbox" disabled${ok?' checked':''} aria-label="done"><span>${esc(t.name)}</span><em>${esc(t.due?thd(t.due):'')}</em></div>`}).join('');
+$('rmCount').textContent='เสร็จ '+tasks.filter(t=>/^(true|yes|1|✓|x)$/i.test(t.done)).length+' จาก '+tasks.length+' งาน · แก้ได้ในแท็บ goals';
+/* channels */
+chs=D.channels.filter(c=>c.name).map((c,i)=>{const cv=vids.filter(v=>v.channel===c.name);const views=cv.length?cv.reduce((s,v)=>s+num(v.views),0):num(c.views);
+return {id:'c'+i,n:c.name,p:c.platform||'',s:c.status||'idea',t:stLbl[c.status]||c.status||'ไอเดีย',niche:c.niche||'ยังไม่เลือก',start:thd(c.launch),url:safeUrl(c.url),
+a:c.status==='live'?['วิวรวม',short(views)]:['เปิดตัว',thd(c.launch)],b:c.status==='live'?['Shorts',String(cv.length||num(c.videos))]:['คลิป',String(cv.length||num(c.videos))],subs:num(c.subscribers)}});
+const card=c=>`<button type="button" class="card cc${c.s==='live'?' on':''}" data-ch="${c.id}"><div class="h"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="${c.s==='live'?'#5ad1ff':'#8b97ab'}" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></div><span class="tag ${c.s==='live'?'g':c.s==='idea'?'n':''}">${esc(c.t)}</span></div><div><h3>${esc(c.n)}</h3><div class="m">${esc(c.p)}</div><div class="m">${esc(c.niche)}</div></div><div class="mini"><div><small>${esc(c.a[0])}</small><b>${esc(c.a[1])}</b></div><div><small>${esc(c.b[0])}</small><b>${esc(c.b[1])}</b></div></div></button>`;
+$('chs').innerHTML=chs.map(card).join('');$('chs2').innerHTML=chs.map(card).join('');
+$('sideCh').innerHTML=chs.map(c=>`<a class="ch" href="#channels" data-ch="${c.id}"><span class="dot${c.s==='live'?'':' off'}"></span>${esc(c.n)}</a>`).join('');
+showCh(chs.some(c=>c.id===curCh)?curCh:chs[0]?.id);
+};
+const showCh=id=>{const c=chs.find(x=>x.id===id);if(!c){$('chDetail').innerHTML='';return}curCh=c.id;store.set('r1m-ch',c.id);
+document.querySelectorAll('#chs2 .cc').forEach(b=>b.classList.toggle('sel',b.dataset.ch===c.id));
+$('chDetail').innerHTML=`<div class="ph"><div><h2>${esc(c.n)}</h2><p>${esc(c.p)} · ${esc(c.t)}</p></div>${c.url?`<a class="pill r" href="${esc(c.url)}" target="_blank" rel="noopener" style="text-decoration:none">เปิดช่อง ↗</a>`:''}</div>
+<div class="dl"><div><small>แนวช่อง</small><b>${esc(c.niche)}</b></div><div><small>เปิดตัว</small><b>${esc(c.start)}</b></div><div><small>${esc(c.a[0])}</small><b>${esc(c.a[1])}</b></div><div><small>${esc(c.b[0])}</small><b>${esc(c.b[1])}</b></div><div><small>Subscribers</small><b>${c.subs?fmt(c.subs):'ยังไม่ได้กรอก'}</b></div><div><small>อีเมลช่อง</small><b>เก็บใน Sheet เท่านั้น</b></div></div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(!b)return;e.preventDefault();showCh(b.dataset.ch);if(location.hash!=='#channels')location.hash='channels';else $('chDetail').scrollIntoView({behavior:'smooth',block:'nearest'})});
+
+/* sheet tabs info */
+const tabs=[["channels","รายชื่อช่อง",["name","platform","status","niche","launch","videos","views","subscribers","url"]],["videos","ทุกคลิป ทุกช่อง",["date","channel","title","url","views","likes","comments","privacy"]],["goals","เป้าหมายและ roadmap",["type","name","target","current","done","due"]]];
+$('tabs3').innerHTML=tabs.map(t=>`<div class="card cc" style="cursor:default"><div class="h"><h3>${esc(t[0])}</h3><span class="tag n">แท็บ</span></div><div class="m">${esc(t[1])}</div><div class="cols">${t[2].map(c=>`<code>${esc(c)}</code>`).join('')}</div></div>`).join('');
+
+const status=()=>{const live=SRC==='sheet';const pill=$('sheetPill');pill.querySelector('.dot').classList.toggle('off',!live);pill.classList.toggle('live',live);
+pill.querySelector('span:last-child').textContent=live?'Google Sheet เชื่อมแล้ว':'Google Sheet ยังไม่ได้เผยแพร่';
+const t=new Date();const when=t.getDate()+' '+TM[t.getMonth()]+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+$('upd').textContent=live?'ดึงจาก Sheet ล่าสุด '+when:'ข้อมูลสำรอง ณ 7 ธ.ค. 2026';
+$('note').textContent=live?'ข้อมูลจาก Google Sheet · ประเทศคนดูเป็นข้อมูล ณ 7 ธ.ค.':'ยังอ่าน Sheet ไม่ได้ · แสดงข้อมูลสำรอง ณ 7 ธ.ค.';
+$('sheetState').textContent=live?'เชื่อมแล้ว · เว็บอ่าน 3 แท็บนี้ทุกครั้งที่เปิด':'ยังอ่านไม่ได้ · ต้องเผยแพร่ Sheet ก่อน (ขั้นที่ 2)'};
+
+const load=async manual=>{const sb=$('sync');sb.textContent='กำลังดึง…';
+try{const got=await Promise.all(['channels','videos','goals'].map(async t=>{const r=await fetch(csvUrl(t),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const txt=await r.text();if(/^\s*</.test(txt))throw new Error('not csv');return parseCSV(txt)}));
+if(!got[1].length||!('title' in got[1][0]))throw new Error('empty');
+D={channels:got[0],videos:got[1],goals:got[2]};SRC='sheet';if(manual)toast('ดึงข้อมูลจาก Google Sheet แล้ว')}
+catch(e){SRC='backup';if(manual)toast('ยังอ่าน Google Sheet ไม่ได้ · ต้องเผยแพร่ Sheet ก่อน')}
+sb.textContent='ดึงข้อมูลใหม่';status();render()};
+
+/* router */
+const views=['dashboard','channels','analytics','roadmap','sheet'];
+const q=$('q');
+const filter=()=>{const s=q.value.trim().toLowerCase();document.querySelectorAll('.view:not([hidden]) tbody tr,.view:not([hidden]) .chs .cc').forEach(el=>{el.style.display=!s||el.textContent.toLowerCase().includes(s)?'':'none'})};
+const route=()=>{let v=location.hash.slice(1);if(!views.includes(v))v='dashboard';
+views.forEach(x=>{$('v-'+x).hidden=x!==v});document.querySelectorAll('.nav').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+q.value='';filter();window.scrollTo(0,0)};
+addEventListener('hashchange',route);
+q.addEventListener('input',filter);
+$('sync').addEventListener('click',()=>load(true));
+status();render();route();load(false);
+}
+
+</script>
+</body>
+</html>
